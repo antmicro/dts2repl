@@ -225,15 +225,11 @@ def get_uart(dts_filename, only_compatible = False, only_explicit_declarations =
     except Exception:
         pass
 
-    # Then, let's check if it's a supported Xtensa platform. We only support
-    # semihosting for those, so return a hardcoded string here
-    try:
-        node = dt.get_node('/cpus/cpu@0')
-        compats = get_node_prop(node, 'compatible')
-        if any('xtensa' in compat for compat in compats):
-            return 'cpu0.uart'
-    except Exception:
-        pass
+    # Then, let's check if the platform has a semihosting UART
+    SEMIHOSTING_UART_REGEX = re.compile(r"^(?P<uart>\w+):\s*UART\.SemihostingUart\s*@\s*(?P<cpu>\w+)", re.M)
+    semihosting_uart = SEMIHOSTING_UART_REGEX.search(repl)
+    if semihosting_uart is not None:
+        return f"{semihosting_uart.group('cpu')}.{semihosting_uart.group('uart')}"
 
     # u-boot HACK: for "phytec,rk3288-pcm-947" hardcoded uart2 is used
     try:
