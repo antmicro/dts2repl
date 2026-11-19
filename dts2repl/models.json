@@ -489,6 +489,7 @@
     "andestech,andescore-v5": "CPU.RiscV32",
 
     "andestech,atcpit100": { "type": "Timers.AndesATCPIT100", "clockFrequency": 60000000 },
+    "andestech,plmt0": { "type": "Timers.RiscVMachineTimer", "frequency": 60000000, "irq_mappings": [""] },
     "andestech,nceplic100": { "type": "IRQControllers.AndesNCEPLIC100", "numberOfContexts": 16, "prioritiesEnabled": true, "numberOfSources": 1023 },
     "andestech,atcgpio100": "GPIOPort.AndesATCGPIO100",
     "andestech,atcwdt200": { "type": "Timers.AndesATCWDT200_Watchdog", "clockFrequency": 32768 },
@@ -497,11 +498,16 @@
     "egis,et171-sha": "Miscellaneous.EgisET171_Crypto",
     "egis,et171-aosmu": "Miscellaneous.EgisET171_AOSMU",
 
+    "riscv,plic0": {
+        "andestech,a25|andestech,ae350|andestech,ax25": { "type": "IRQControllers.AndesNCEPLIC100", "numberOfContexts": 8, "prioritiesEnabled": true, "numberOfSources": 1023 },
+        "_": { "type": "IRQControllers.PlatformLevelInterruptController", "numberOfContexts": 16, "prioritiesEnabled": true }
+    },
     "riscv,plic1": { "type": "IRQControllers.PlatformLevelInterruptController", "numberOfContexts": 16, "prioritiesEnabled": true },
     "sifive,plic-1.0.0": {
         "egis,et171": { "type": "IRQControllers.AndesNCEPLIC100", "numberOfContexts": 16, "prioritiesEnabled": true, "numberOfSources": 1023 },
         "_": { "type": "IRQControllers.PlatformLevelInterruptController", "numberOfContexts": 16, "prioritiesEnabled": true }
     },
+    "andestech,plicsw": { "type": "IRQControllers.AndesNCEPLIC100", "numberOfContexts": 4, "prioritiesEnabled": true, "numberOfSources": 1023 },
     "riscv,clint0": "IRQControllers.CoreLevelInterruptor",
     "sifive,clint0": "IRQControllers.CoreLevelInterruptor",
     "starfive,jh7100-clint": "IRQControllers.CoreLevelInterruptor",
