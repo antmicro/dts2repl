@@ -557,6 +557,7 @@ def get_clocks(val):
         yield (dest, params)
 
 CLINT_COMPATS = {'riscv,clint0', 'sifive,clint0', 'starfive,jh7100-clint', 'thead,c900-clint'}
+RISCV_MACHINE_TIMER_COMPATS = {'riscv,machine-timer', 'andestech,plmt0'}
 RISCV_MACHINE_TIMER_IRQ = 7
 
 
@@ -582,7 +583,7 @@ def find_clint_absorbed_mtimers(nodes):
     # In this layout the CLINT model already covers those registers, so the mtimer
     # must not be registered as a separate peripheral. Instead its timer IRQ
     # connections are merged into the CLINT block so that the CPU timer interrupt line is still wired up.
-    clint_nodes = [n for n in nodes if any(c in CLINT_COMPATS for c in (get_node_prop(n, 'compatible') or []))]
+    clint_nodes = [n for n in nodes if any(c in CLINT_COMPATS for c in (get_node_prop(n, 'compatible', default=[])))]
     absorbed = {}
     for mtimer_node in nodes:
         if 'riscv,machine-timer' not in (get_node_prop(mtimer_node, 'compatible') or []):
@@ -597,6 +598,17 @@ def find_clint_absorbed_mtimers(nodes):
                     absorbed[id(clint_node)] = mtimer_node
                     break
     return absorbed
+
+
+def find_riscv_machine_timer(nodes, skipped_mtimer_ids):
+    # Find a standalone machine timer that can be used as the CPU's time provider
+    # when there is no CLINT.
+    for node in nodes:
+        if id(node) in skipped_mtimer_ids:
+            continue
+        if any(c in RISCV_MACHINE_TIMER_COMPATS for c in (get_node_prop(node, 'compatible') or [])):
+            return node
+    return None
 
 
 class NameMapper:
@@ -1393,6 +1405,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
     # Detect mtimers to be absorbed by a CLINT due to address overlap.
     clint_absorbed_mtimer = find_clint_absorbed_mtimers(nodes)
     skipped_mtimer_ids = {id(m) for m in clint_absorbed_mtimer.values()}
+    machine_timer_node = find_riscv_machine_timer(nodes, skipped_mtimer_ids)
 
     # get mcu compat name
     mcu = next(filter(lambda x: 'cpu' in x.name and get_node_prop(x, 'compatible'), dt.node_iter()), None)
@@ -1928,7 +1941,13 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
                 empty_time_provider_overlays = {
                     "openisa,rv32m1", "telink,tlsr9518adk80d", "egis,et171"
                 }
-                if "_xandes" in isa or (compat in empty_time_provider_compats) or compat.startswith("wch,qingke") or (overlays & empty_time_provider_overlays):
+                if machine_timer_node is not None:
+                    # Without a CLINT, use the standalone machine timer (e.g. Andes PLMT) directly.
+                    timer_name = name_mapper.get_name(machine_timer_node)
+                    indent.append(f'timeProvider: {timer_name}')
+                    dependencies.add(timer_name)
+                    indent.append('allowUnalignedAccesses: true')
+                elif "_xandes" in isa or (compat in empty_time_provider_compats) or compat.startswith("wch,qingke") or (overlays & empty_time_provider_overlays):
                     indent.append('timeProvider: empty')
                 else:
                     indent.append('timeProvider: clint')
