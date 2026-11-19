@@ -385,7 +385,7 @@ def get_node_prop(node, prop, default=None, inherit=False):
         return val.to_nums()
     elif prop in ('#address-cells', '#size-cells', '#interrupt-cells', 'cc-num', 'clock-frequency',
                   'riscv,ndev', 'ngpios', 'port', '#clock-cells', 'fifo-depth', 'height',
-                  'reg-offset', 'reg-shift'):
+                  'reg-offset', 'reg-shift', 'riscv,priv-major', 'riscv,priv-minor'):
         return val.to_num()
     elif prop in ('interrupt-parent', 'spi-dev',):
         return val.to_node()
@@ -1963,7 +1963,17 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
                 if len(node.name.split("@")) >= 2:
                     hartid = int(node.name.split("@")[1], 16)
                 indent.append(f'hartId: {hartid}')
-            if any(c.startswith('riscv,sifive') or
+            priv_arch = None
+            priv_major = get_node_prop(node, 'riscv,priv-major', inherit=True)
+            priv_minor = get_node_prop(node, 'riscv,priv-minor', inherit=True)
+            if priv_major is not None and priv_minor is not None:
+                if priv_major == 1 and priv_minor in (9, 10, 11, 12):
+                    priv_arch = f'Priv1_{priv_minor:02d}'
+                else:
+                    logging.warning(f'Unsupported privileged architecture {priv_major}.{priv_minor} for {node.name}')
+            if priv_arch is not None:
+                indent.append(f'privilegedArchitecture: PrivilegedArchitecture.{priv_arch}')
+            elif any(c.startswith('riscv,sifive') or
                    c.startswith('starfive,rocket') or
                    c in [
                         'sifive,e31', 'sifive,u54', 'sifive,u54-mc', 'sifive,u74-mc',
