@@ -1926,6 +1926,10 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
                     isa += '_zicsr'
                 if '_zifencei' not in isa:
                     isa += '_zifencei'
+            # AndeStar V5 CPUs implement the custom Andes extension even if the
+            # device tree only lists the standard ISA extensions.
+            if '_xandes' not in isa and any(o.startswith('andestech,') for o in overlays):
+                isa += '_xandes'
             indent.append(f'cpuType: "{isa}"')
 
             if '64' in isa:
