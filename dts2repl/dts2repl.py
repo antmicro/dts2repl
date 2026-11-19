@@ -1578,6 +1578,8 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
         elif addr and not model.startswith('CPU.'):
             addr = int(addr.split(',')[0], 16)
             addr = translate_address(addr, node)
+            if (reg_offset := get_node_prop(node, 'reg-offset')) is not None:
+                addr += reg_offset
             # The alignment rule is about memory-mapped registrations. A device
             # on a bus is addressed by position on that bus instead, and neither
             # a 7-bit I2C address nor an SPI chip select is constrained that way:
