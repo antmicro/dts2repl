@@ -1496,22 +1496,6 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
         # get model name and addr
         _, _, addr = node.name.partition('@')
 
-        # Attempt to retrieve the first element from the "reg" property
-        # and verify whether the `unit-address` matches it. If not,
-        # display a warning and prefer the addr from reg.
-        try:
-            first_address_in_reg = list(get_reg(node))[0][0]
-            addr_int = translate_address(int(addr, 16), node)
-
-            if first_address_in_reg != addr_int:
-                logging.warning(
-                    f'node: {node.name} unit-address ({hex(addr_int)}) does not match node.reg[0] ({hex(first_address_in_reg)}), '
-                    'using address from node.reg[0]'
-                )
-                addr = format(first_address_in_reg, 'X')
-        except:
-            pass
-
         name = name_mapper.get_name(node)
 
         logging.info(f'Node {node.name} mapped to {name}...')
@@ -1576,8 +1560,17 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
             regions = [RegistrationRegion(base)]
             indent.append(f'size: {hex(size)}')
         elif addr and not model.startswith('CPU.'):
-            addr = int(addr.split(',')[0], 16)
-            addr = translate_address(addr, node)
+            unit_address = translate_address(int(addr.split(',')[0], 16), node)
+            # get_reg already applies ranges. A compound unit address such as
+            # nor@0,0 can name a chip select even when reg gives a physical address.
+            try:
+                reg = next(get_reg(node), None) if node.unit_addr else None
+            except (dtlib.DTError, TypeError, ValueError):
+                reg = None
+            addr = reg[0] if reg is not None else unit_address
+            if addr != unit_address:
+                logging.warning(f'node: {node.name} unit-address ({hex(unit_address)}) does not match '
+                                f'node.reg[0] ({hex(addr)}), using address from node.reg[0]')
             if (reg_offset := get_node_prop(node, 'reg-offset')) is not None:
                 addr += reg_offset
             # The alignment rule is about memory-mapped registrations. A device
