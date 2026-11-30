@@ -1,0 +1,15 @@
+ksu: Miscellaneous.SiLabs.SiLabs_KSU_1 @ sysbus <0x4089C000, +0x4000>
+
+emu: Miscellaneous.SiLabs.SiLabs_EMU_9 @ sysbus <0xA3008000, +0x4000>
+
+syscfg: Miscellaneous.SiLabs.SiLabs_SYSCFG_10 @ sysbus <0x40874000, +0x4000>
+
+devinfo: Miscellaneous.SiLabs.SiLabs_DEVINFO_1 @ sysbus <0x0FE08000, +0x4000>
+
+dpll: Miscellaneous.SiLabs.SiLabs_DPLL_1 @ sysbus <0x4081C000, +0x4000>
+
+hydraram: Miscellaneous.SiLabs.SiLabs_HYDRARAM_1 @ sysbus <0x40808000, +0x4000>
+
+semaphore0: Miscellaneous.SiLabs.SiLabs_SEMAPHORE_1 @ sysbus <0x4082C000, +0x4000>
+
+semaphore1: Miscellaneous.SiLabs.SiLabs_SEMAPHORE_1 @ sysbus <0x40830000, +0x4000>

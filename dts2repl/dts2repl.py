@@ -1601,7 +1601,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
 
             if (
                 any(map(lambda x: x in compat,
-                    ['stm32-gpio', 'stm32-timers', 'silabs,gecko', 'silabs,usart-uart', 'gaisler,irqmp',
+                    ['stm32-gpio', 'stm32-timers', 'silabs,gecko', 'silabs,usart-uart', 'silabs,i2c', 'gaisler,irqmp',
                      'gaisler,gptimer', 'gaisler,apbuart', 'xlnx,xuartps']))
                 or any(map(lambda x: x in model,
                     ['UART.STM32_UART', 'I2C.TegraI2CController', 'IRQControllers.PlatformLevelInterruptController', 'IRQControllers.AndesNCEPLIC100',
@@ -1779,7 +1779,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
         if model == 'Timers.RenesasDA_Watchdog':
             indent.append('nvic: nvic0')
             dependencies.add('nvic0')
-        if model == 'Miscellaneous.SiLabs.SiLabs_CMU_3':
+        if model in ('Miscellaneous.SiLabs.SiLabs_CMU_3', 'Miscellaneous.SiLabs.SiLabs_CMU_8'):
             hfxo = next(filter(lambda n: 'silabs,hfxo' in get_node_prop(n, 'compatible', []), dt.node_iter()), None)
             if hfxo is not None and get_node_prop(hfxo, 'clock-frequency'):
                 indent.append(f"hfxoFrequency: {get_node_prop(hfxo, 'clock-frequency')}")
