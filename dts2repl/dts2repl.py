@@ -324,6 +324,8 @@ def get_user_led0(dts_filename):
 
     try:
         gpio, num, gpio_flags = next(get_node_prop(led0, 'gpios'))
+        if 'silabs,gpio-port' in get_node_prop(gpio, 'compatible', []):
+            gpio = gpio.parent
         gpio_name = name_mapper.get_name(gpio)
     except Exception:
         logging.exception('failed to get led0 gpio name')
@@ -1362,6 +1364,11 @@ def _get_gpio(node, mcu_compat, overlays, property_name='gpios'):
         gpio_base_addr = gpio_addr & ~0xFFFF
         port_index = int((gpio_addr - gpio_base_addr - 0x1700) / 0x4)
         num = port_index * 32 + num
+        gpio = gpio.parent
+    elif 'silabs,gpio-port' in gpio_compat:
+        # SiLabs GPIO ports are 0x30 apart, starting at offset 0x30 of the controller modelled as a whole
+        port_index = (int(gpio.unit_addr, 16) - int(gpio.parent.unit_addr, 16)) // 0x30 - 1
+        num = port_index * 16 + num
         gpio = gpio.parent
 
     gpio_model = get_model(gpio, mcu_compat, overlays)
