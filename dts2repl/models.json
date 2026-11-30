@@ -544,6 +544,7 @@
     "silabs,gecko-uart": "UART.EFM32_UART",
     "silabs,gecko-usart": { "silabs,efr32mg2|silabs,efr32bg2|silabs,efr32fg2|silabs,efr32zg2|silabs,efm32pg2|silabs,mgm2|silabs,bgm2": "UART.EFR32xG22_USART", "_": "UART.EFR32_USART" },
     "silabs,usart-uart": {
+        "silabs,xg24|silabs,xg26": { "type": "UART.SiLabs_USART_0", "clockFrequency": 39000000 },
         "silabs,efr32mg2|silabs,efr32bg2|silabs,efr32fg2|silabs,efr32zg2|silabs,efm32pg2|silabs,mgm2|silabs,bgm2": "UART.EFR32xG22_USART",
         "_": "UART.EFR32_USART"
     },
@@ -570,7 +571,8 @@
     "silabs,series2-hfrcoem23": { "silabs,six301": { "type": "Miscellaneous.SiLabs.SiLabs_HFRCO_3", "irq_mappings": [null] }},
     "silabs,series2-lfxo": { "silabs,six301": { "type": "Miscellaneous.SiLabs.SiLabs_LFXO_2", "irq_mappings": [null] }},
     "silabs,series2-lfrco": { "silabs,six301": { "type": "Miscellaneous.SiLabs.SiLabs_LFRCO_4", "irq_mappings": [null] }},
-    "silabs,gpio": { "silabs,six301": { "type": "GPIOPort.SiLabs_GPIO_8", "irq_mappings": ["OddIRQ", "EvenIRQ"] }},
+    "silabs,gpio": { "silabs,six301": { "type": "GPIOPort.SiLabs_GPIO_8", "irq_mappings": ["OddIRQ", "EvenIRQ"] },
+                     "silabs,xg24|silabs,xg26": { "type": "GPIOPort.SiLabs_GPIO_3", "irq_mappings": ["OddIRQ", "EvenIRQ"] }},
     "silabs,series2-timer": { "silabs,six301": { "type": "Timers.SiLabs_TIMER_2", "gateOnHostClocks": true }},
     "silabs,wdog": { "silabs,six301": "Miscellaneous.SiLabs.SiLabs_WDOG_1" },
     "silabs,gecko-semailbox": { "silabs,six301": { "type": "Miscellaneous.SiLabs.SiLabs_SEMAILBOX_2", "flashSize": 0x400000, "flashPageSize": 0x1000, "flashRegionSize": 0x8000,
