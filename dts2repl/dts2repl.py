@@ -1871,6 +1871,11 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
             indent.append('// 0x18: cbcmr')
             indent.append('// 0x1c: cscmr1')
             indent.append('script: "request.Value = {0x14: 3<<8 | 7<<10, 0x18: 2<<12, 0x1c: 0x3f}.get(request.Offset, 0)"')
+        elif compat.startswith('fsl,') and compat.endswith('-usbphy'):
+            indent.append('size: 0x1000')
+            indent.append('initable: false')
+            indent.append('// 0x0: USBPHY_PWD, bit 20 RXPWDRX set means non-USB boot')
+            indent.append('script: "request.Value = {0x0: 1<<20}.get(request.Offset, 0)"')
         elif compat == 'marvell,mbus-controller':
             indent.append('size: 0x200')
             indent.append('initable: false')
