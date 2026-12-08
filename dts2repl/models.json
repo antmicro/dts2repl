@@ -305,7 +305,8 @@
     "microchip,mpfs-i2c": "I2C.MPFS_I2C",
     "microchip,mpfs-spi": "SPI.MPFS_SPI",
     "syscon": {
-        "microchip,mpfs": "Miscellaneous.MPFS_Sysreg"
+        "microchip,mpfs": "Miscellaneous.MPFS_Sysreg",
+        "microchip,pic64gx": "Miscellaneous.MPFS_Sysreg"
     },
     "microchip,sam9x60-pit64b": { "type": "Python.PythonPeripheral", "size": 0xec, "initable": true, "filename": "scripts/pydev/counter.py" },
     "microchip,xec-i2c-v2": {"type": "Python.PythonPeripheral", "size": 0x4, "initable": false, "script": "request.Value = 0xffffffff" },

@@ -1,0 +1,31 @@
+MSS_PLL: Memory.MappedMemory @ sysbus 0x3e001000
+    size: 0x1000
+    init:
+        // Imported from: https://github.com/zephyrproject-rtos/zephyr/commit/fec62044716a16f02451e4c578bff4bd9b9286c2
+        // This intent to mimic the initial PLL configuration performed by HSS (FSBL)
+        // PLL_CTRL: power, reference divider, and output dividers 0-3 enabled;
+        // RF clock select, reset-on-lock, and BYPASS_GO_B set.
+        WriteDoubleWord 0x004 0x020010FF
+        // PLL_REF_FB: reference divider set to FBCLK
+        WriteDoubleWord 0x008 0x00000500
+        // PLL_FRACN: fractional-N and fractional DAC disabled.
+        WriteDoubleWord 0x00C 0x00000000
+        // PLL_DIV_0_1: output 0 and 1 post-dividers set to 1.
+        WriteDoubleWord 0x010 0x01000100
+        // PLL_DIV_2_3: output 2 post-divider set to 3; output 3 post-divider set to 1.
+        WriteDoubleWord 0x014 0x01000300
+        // PLL_CTRL2: IREF_TOGGLE set; lock counter set to 8.
+        WriteDoubleWord 0x018 0x00001020
+        // PLL_CAL: deskew count set to 6 and calibration input set to 0xD;
+        // deskew calibration enable and bypass are clear.
+        WriteDoubleWord 0x01C 0x00000D06
+        // PLL_PHADJ: sync-reference-divider controls enabled; phase adjustment configured.
+        WriteDoubleWord 0x020 0x00004003
+        // SSCG_REG_0: fractional spread-spectrum parameters cleared.
+        WriteDoubleWord 0x024 0x00000000
+        // SSCG_REG_1: downspread and spread-spectrum mode cleared.
+        WriteDoubleWord 0x028 0x00000000
+        // SSCG_REG_2: integer divider input set to 0x60.
+        WriteDoubleWord 0x02C 0x00000060
+        // SSCG_REG_3: SSE_B set, leaving spread-spectrum modulation disabled.
+        WriteDoubleWord 0x030 0x00000001
