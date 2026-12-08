@@ -496,6 +496,8 @@
     
     "riscv": "CPU.RiscV32",
     "andestech,andescore-v5": "CPU.RiscV32",
+    "andestech,ilm": "Memory.MappedMemory",
+    "andestech,dlm": "Memory.MappedMemory",
 
     "andestech,atcpit100": { "type": "Timers.AndesATCPIT100", "clockFrequency": 60000000 },
     "andestech,plmt0": { "type": "Timers.RiscVMachineTimer", "frequency": 60000000, "irq_mappings": [""] },

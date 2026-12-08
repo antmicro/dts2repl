@@ -609,6 +609,36 @@ def find_riscv_machine_timer(nodes, skipped_mtimer_ids):
     return None
 
 
+def add_andes_local_memory_controller(repl_file, cpu_name, local_memories):
+    model = 'MemoryControllers.AndesLocalMemory'
+    if any(b.name == 'localmem' or b.model == model for b in repl_file.blocks):
+        return
+
+    if [cpu.name for cpu in repl_file.get_blocks_by_type('cpu')] != [cpu_name]:
+        logging.warning('Automatic Andes local memory configuration requires a single Andes CPU')
+        return
+    if len({kind for kind, _ in local_memories}) != len(local_memories):
+        logging.warning('Skipping the Andes local memory controller because multiple memories have the same kind')
+        return
+
+    mapped_windows = {block.name: block.region for block in repl_file.blocks if block.model == 'Memory.MappedMemory'}
+    content = [f'localmem: {model} @ sysbus', f'    cpu: {cpu_name}']
+    dependencies = {'sysbus', cpu_name}
+    for kind, name in local_memories:
+        # The LM region might have overlapped (and been merged into) RAM, skip it in this case
+        if (window := mapped_windows.get(name)) is None:
+            logging.warning(f'Skipping the Andes local memory controller because {name} has no separate mapped window')
+            return
+        address, size = window.address, window.size
+        if not 1024 <= size <= 16 * 1024 * 1024 or address % size:
+            logging.warning(f'Skipping the Andes local memory controller because {name} has unsupported size or alignment')
+            return
+        content.extend([f'    {kind}Memory: {name}', f'    {kind}Address: {address:#x}'])
+        dependencies.add(name)
+
+    repl_file.add_block(ReplBlock('localmem', model, dependencies, {'localmem'}, content))
+
+
 class NameMapper:
     OVERRIDES = {
         "IRQControllers.ARM_GenericInterruptController": "gic",
@@ -1430,6 +1460,8 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
                 logging.debug(f'main compat strings are = {main_compatible}')
                 break
 
+    andes_cpu = None
+    andes_local_memories = []
     is_acpi_table_generated = False
     for node in nodes:
         # those memory peripherals sometimes require changing the sysbus address of this peripheral
@@ -1929,8 +1961,11 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
                     isa += '_zifencei'
             # AndeStar V5 CPUs implement the custom Andes extension even if the
             # device tree only lists the standard ISA extensions.
-            if '_xandes' not in isa and any(o.startswith('andestech,') for o in overlays):
+            if '_xandes' in isa:
+                andes_cpu = name
+            elif any(o.startswith('andestech,') for o in overlays):
                 isa += '_xandes'
+                andes_cpu = name
             indent.append(f'cpuType: "{isa}"')
 
             if '64' in isa:
@@ -2413,6 +2448,10 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
             region.size = size
         block = ReplBlock(name, model, dependencies, provides, block_content, region)
         repl_file.add_block(block)
+        if 'andestech,ilm' in compatible:
+            andes_local_memories.append(('instruction', name))
+        elif 'andestech,dlm' in compatible:
+            andes_local_memories.append(('data', name))
 
     # now all blocks originating from the device tree are processed, let's add overlays next
     # soc and board overlay
@@ -2439,6 +2478,8 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
         clint_block.content += [f'    numberOfTargets: {clint_targets}']
 
     repl_file.merge_overlapping_blocks()
+    if andes_cpu and andes_local_memories:
+        add_andes_local_memory_controller(repl_file, andes_cpu, andes_local_memories)
     repl_file.remove_dangling_irqs()
     repl_file.remove_empty_property_overrides()
 
