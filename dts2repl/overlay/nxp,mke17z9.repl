@@ -13,6 +13,7 @@ if request.IsRead:
 
 sysbus:
     init add:
+        Tag <0x40060000 4> "OSC32_CR" 0x00000020
         Tag <0x40064100 4> "SCG_SOSCCSR" 0x01000000
         Tag <0x40064200 4> "UNKNOWN1" 0xFFFFFFFF
         Tag <0x40064300 4> "UNKNOWN2" 0xFFFFFFFF
