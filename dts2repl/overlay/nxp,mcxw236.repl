@@ -1,0 +1,1 @@
+syscon: @ { sysbus 0x50000000; sysbus 0x40000000 }
