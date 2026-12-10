@@ -47,7 +47,17 @@ GCLK_GENCTRL0: Python.PythonPeripheral @ sysbus 0x44050020
     initable: true
     filename: "scripts/pydev/repeater.py"
 
+GCLK_PCHCTRL5: Python.PythonPeripheral @ sysbus 0x44050094
+    size: 0x4
+    initable: true
+    filename: "scripts/pydev/repeater.py"
+
 GCLK_GENCTRLx: Python.PythonPeripheral @ sysbus 0x440500D8
+    size: 0x4
+    initable: true
+    filename: "scripts/pydev/repeater.py"
+
+MCLK_CLKMSK0: Python.PythonPeripheral @ sysbus 0x4405203C
     size: 0x4
     initable: true
     filename: "scripts/pydev/repeater.py"
