@@ -1,1 +1,7 @@
 syscon: @ { sysbus 0x50000000; sysbus 0x40000000 }
+
+sysbus:
+    init add:
+        Tag <0x50013010 0x4> "ANACTRL_FRO192M_CTRL" 0xFFFFFFFF
+        Tag <0x50013020 0x4> "ANACTRL_XO32M_CTRL" 0xFFFFFFFF
+        Tag <0x50013024 0x4> "ANACTRL_24" 0xFFFFFFFF
