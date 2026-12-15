@@ -2,3 +2,9 @@ pwr: Python.PythonPeripheral @ sysbus 0x56024800
     size: 0x400
     initable: true
     filename: "scripts/pydev/flipflop.py"
+
+sysbus:
+    init add:
+        Tag <0x56028004 0x4> "RCC_SR" 0xFFFFFFFF overridePeripheralAccesses=true
+        Tag <0x560280C8 0x4> "RCC_IC2CFGR" 0x0 overridePeripheralAccesses=true
+        Tag <0x5602815C 0x4> "RCC_CCIPR5" 0x0 overridePeripheralAccesses=true
