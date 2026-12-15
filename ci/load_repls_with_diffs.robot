@@ -1,5 +1,6 @@
 *** Settings ***
 Suite Setup                   Run Keywords
+    ...                       Renode Suite Setup
     ...                       Get Test Cases
     ...                       Create Status Directory
 
@@ -17,7 +18,6 @@ ${not_lo_to_not_ex}=          not_loading-to-not_existing
 
 *** Keywords ***
 Get Test Cases
-    Setup
     # List Files In Directory returns the names of the repls, not full paths
     @{platforms}=             List Files In Directory  ${repls_path}/diffs  ${pattern}
     ${list_length}=           Get Length  ${platforms}
