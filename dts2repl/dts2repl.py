@@ -1562,14 +1562,15 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
 
         # special handling of 'st,stm32-ethernet' compat. Sometimes the 'mac' node is a child of the 'ethernet' node,
         # and has no address specified. If possible, extract the addr from the parent node.
-        # MMIO Virtio Devices have their address (and interrupts) defined in the parent-node
+        # MMIO Virtio Devices and Infineon SCB UARTs have their address (and interrupts) defined in the parent-node
         # If there ever is a PCI implementation for virtio devices, additional compat-strings, or the parents compat string
         # would also have to be checked
-        if compat in ('st,stm32-ethernet', 'virtio,console', 'virtio,entropy') and not addr:
+        if compat in ('st,stm32-ethernet', 'virtio,console', 'virtio,entropy', 'infineon,scb-uart') and not addr:
             if not (parent := node.parent):
                 logging.warning(f'Unable to find address for {compat}. Dropping {model}')
                 continue
             _, _, addr = parent.name.partition('@')
+            on_bus = False
 
         # special handling of flash devices as those should be treated as memory
         flash_nodes = [
@@ -2345,6 +2346,8 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
 
             irq_dest_nodes = [d for d, _ in irq_dests]
             irq_numbers = [ps[0] for _, ps in irq_dests]
+        elif compat == 'infineon,scb-uart' and node.parent and 'interrupts' in node.parent.props:
+            irq_numbers, irq_local_indices, irq_dest_nodes = parse_interrupts_property(node.parent, compat, mcu_compat, overlays)
         elif 'virtio' in compat:
             _, irq_num, _, _ = get_node_prop(node.parent, "interrupts")
             irq_numbers.append(irq_num)
