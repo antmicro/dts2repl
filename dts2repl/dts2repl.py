@@ -1555,7 +1555,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
         regions = []
         indent = []
         # bus children (I2C address, SPI chip select) have no size cells
-        on_bus = node.parent is not None and get_node_prop(node.parent, '#size-cells') == 0
+        on_external_bus = node.parent is not None and get_node_prop(node.parent, '#size-cells') == 0
 
         if model in ("CPU.ARMv7A",):
             address_space_32bit = True
@@ -1570,7 +1570,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
                 logging.warning(f'Unable to find address for {compat}. Dropping {model}')
                 continue
             _, _, addr = parent.name.partition('@')
-            on_bus = False
+            on_external_bus = False
 
         # special handling of flash devices as those should be treated as memory
         flash_nodes = [
@@ -1613,7 +1613,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
             # on a bus is addressed by position on that bus instead, and neither
             # a 7-bit I2C address nor an SPI chip select is constrained that way:
             # a BME280 at 0x76 is perfectly normal.
-            if addr % 4 != 0 and not on_bus:
+            if addr % 4 != 0 and not on_external_bus:
                 logging.info(f'Node {node.name} has misaligned address {addr}. Skipping...')
                 repl_file.try_generate_tag(node)
                 continue
@@ -2205,7 +2205,7 @@ def generate(filename, override_system_clock_frequency=None, manual_overlays=Non
         #
         # Other SPI peripherals are left out because their controllers disagree about the
         # registration point, some taking a chip select and others none.
-        if on_bus and not model.startswith(('Memory.', 'CPU.')):
+        if on_external_bus and not model.startswith(('Memory.', 'CPU.')):
             if (get_model(node.parent, mcu_compat, overlays) or '').startswith('I2C.') and node.unit_addr:
                 i2c_name = name_mapper.get_name(node.parent)
                 i2c_addr = int(node.unit_addr, 16)
